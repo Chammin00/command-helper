@@ -1,0 +1,13 @@
+# OS & Editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Logs & temporary artifacts
+*.log
+*.tmp
+scratch/

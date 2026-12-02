@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShellDeck — Linux & PowerShell Command Helper</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">ShellDeck</div>
+          <div class="brand-sub">Linux Bash + PowerShell</div>
+        </div>
+      </div>
+
+      <div class="search-wrap" id="searchWrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Describe what you need (e.g. kill port, find large files, service logs, undo commit)..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <span class="search-kbd">Ctrl+K</span>
+        <button type="button" class="search-clear" id="searchClear" title="Clear search (Esc)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="shell-toggle" role="group" aria-label="Shell display mode">
+        <button type="button" class="shell-btn active" data-shell="both">Both</button>
+        <button type="button" class="shell-btn" data-shell="linux">
+          <span class="dot dot-linux"></span>Linux
+        </button>
+        <button type="button" class="shell-btn" data-shell="powershell">
+          <span class="dot dot-ps"></span>PowerShell
+        </button>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="btn btn-primary" id="btnAddSnippet">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          New Snippet
+        </button>
+        <button type="button" class="btn btn-icon" id="btnBackup" title="Import / Export Snippets">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div>
+        <div class="nav-section-title">Workspace</div>
+        <div class="nav-list" id="quickNav"></div>
+      </div>
+
+      <div>
+        <div class="nav-section-title">Categories</div>
+        <div class="nav-list" id="categoryNav"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="shortcut-row"><span>Focus Search</span><span class="kbd">Ctrl+K / /</span></div>
+        <div class="shortcut-row"><span>Navigate Cards</span><span class="kbd">Up / Down</span></div>
+        <div class="shortcut-row"><span>Copy Linux / PS</span><span class="kbd">Enter / Shift+Enter</span></div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-pane">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <h1 class="view-title" id="viewTitle">All Commands</h1>
+          <span class="result-count" id="resultCount">0 commands</span>
+        </div>
+
+        <div class="risk-filters" id="riskFilters">
+          <button type="button" class="filter-pill active" data-risk="all">All Risk</button>
+          <button type="button" class="filter-pill" data-risk="safe">Safe</button>
+          <button type="button" class="filter-pill" data-risk="caution">Caution</button>
+          <button type="button" class="filter-pill" data-risk="destructive">Destructive</button>
+        </div>
+      </div>
+
+      <div class="content-scroll" id="contentScroll">
+        <div class="cards-grid" id="cardsGrid"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ADD / EDIT SNIPPET MODAL -->
+  <div class="modal-backdrop" id="snippetModal" role="dialog" aria-modal="true" aria-labelledby="snippetModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="snippetModalTitle">Add Custom Command</h2>
+        <button type="button" class="icon-btn" id="closeSnippetModal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="snippetForm">
+        <div class="modal-body">
+          <input type="hidden" id="snipId" />
+          <div class="form-group">
+            <label class="form-label" for="snipTitle">Title</label>
+            <input type="text" id="snipTitle" class="form-control" placeholder="e.g. Tail Docker container logs" required />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="snipCategory">Category</label>
+              <select id="snipCategory" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="snipRisk">Safety Level</label>
+              <select id="snipRisk" class="form-control">
+                <option value="safe">Safe (Read-only)</option>
+                <option value="caution">Caution (Modifies state)</option>
+                <option value="destructive">Destructive (Irreversible)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="snipDesc">Short Description</label>
+            <input type="text" id="snipDesc" class="form-control" placeholder="What does this command do?" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="snipLinux">Linux (Bash) Command</label>
+            <textarea id="snipLinux" class="form-control mono" rows="2" placeholder="docker logs -f --tail {{lines}} {{container}}"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="snipPowerShell">PowerShell Command</label>
+            <textarea id="snipPowerShell" class="form-control mono" rows="2" placeholder="docker logs -f --tail {{lines}} {{container}}"></textarea>
+            <span class="form-hint">Tip: Wrap dynamic values in <code>{{name}}</code> (e.g. <code>{{port}}</code>) to auto-generate live input fields.</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="snipKeywords">Search Keywords (comma-separated)</label>
+            <input type="text" id="snipKeywords" class="form-control" placeholder="docker, logs, tail, container" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="cancelSnippetBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Snippet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- IMPORT / EXPORT MODAL -->
+  <div class="modal-backdrop" id="backupModal" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="backupModalTitle">Backup & Sync Custom Snippets</h2>
+        <button type="button" class="icon-btn" id="closeBackupModal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="backupJson">Custom Snippets JSON (also includes pinned IDs)</label>
+          <textarea id="backupJson" class="form-control mono" rows="10" spellcheck="false"></textarea>
+          <span class="form-hint">Copy or download this JSON to back up your custom commands, or paste exported JSON and click Import.</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="btnDownloadJson">Download .json</button>
+        <button type="button" class="btn btn-primary" id="btnImportJson">Import JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3fb950" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toastLabel">Copied</span>
+    <span class="toast-code" id="toastCode"></span>
+  </div>
+
+  <script src="commands.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
