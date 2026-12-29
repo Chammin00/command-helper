@@ -1,75 +1,87 @@
 ﻿<!DOCTYPE html>
-<html data-dash-theme="nocturne" lang="en">
+<html lang="en" data-theme="nocturne">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ShellDeck — Linux & PowerShell Command Helper</title>
+  <title>ShellDeck — Linux & PowerShell Command Companion</title>
   <link rel="stylesheet" href="styles.css" />
-  <!-- Chase Studio: Nocturne Atelier + Spatial Glass -->
-  <link rel="stylesheet" href="nocturne-spatial-glass.css" />
-  <script src="nocturne-spatial-glass.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
-    <!-- TOP BAR -->
+    <!-- FLOATING GLASS HEADER -->
     <header class="top-bar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="4 17 10 11 4 5"></polyline>
             <line x1="12" y1="19" x2="20" y2="19"></line>
           </svg>
         </div>
         <div>
           <div class="brand-title">ShellDeck</div>
-          <div class="brand-sub">Linux Bash + PowerShell</div>
+          <div class="brand-sub">Linux Bash + PowerShell Companion</div>
         </div>
       </div>
 
-      <div class="search-wrap" id="searchWrap">
-        <span class="search-icon" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      <!-- Primary Mode Navigation Pills -->
+      <nav class="mode-pills" aria-label="Primary modes">
+        <button type="button" class="mode-pill active" data-mode="library">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>
           </svg>
-        </span>
-        <input
-          type="text"
-          id="searchInput"
-          class="search-input"
-          placeholder="Describe what you need (e.g. kill port, find large files, service logs, undo commit)..."
-          autocomplete="off"
-          spellcheck="false"
-        />
-        <span class="search-kbd">Ctrl+K</span>
-        <button type="button" class="search-clear" id="searchClear" title="Clear search (Esc)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
+          Library
+        </button>
+        <button type="button" class="mode-pill" data-mode="playbooks">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
           </svg>
+          Playbooks
         </button>
-      </div>
+        <button type="button" class="mode-pill" data-mode="decoder">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line>
+          </svg>
+          Decoder
+        </button>
+        <button type="button" class="mode-pill" data-mode="builders">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          Builders
+        </button>
+      </nav>
 
-      <div class="shell-toggle" role="group" aria-label="Shell display mode">
-        <button type="button" class="shell-btn active" data-shell="both">Both</button>
-        <button type="button" class="shell-btn" data-shell="linux">
-          <span class="dot dot-linux"></span>Linux
-        </button>
-        <button type="button" class="shell-btn" data-shell="powershell">
-          <span class="dot dot-ps"></span>PowerShell
-        </button>
-      </div>
+      <!-- Right Controls -->
+      <div class="top-controls">
+        <div class="shell-toggle" role="group" aria-label="Shell display mode">
+          <button type="button" class="shell-btn active" data-shell="both">Both</button>
+          <button type="button" class="shell-btn" data-shell="linux"><span class="dot dot-linux"></span>Linux</button>
+          <button type="button" class="shell-btn" data-shell="powershell"><span class="dot dot-ps"></span>PowerShell</button>
+        </div>
 
-      <div class="top-actions">
-        <button type="button" class="btn btn-primary" id="btnAddSnippet">
+        <button type="button" class="btn" id="btnThemeToggle" title="Switch between Nocturne Atelier and Spatial Glass">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+          </svg>
+          <span id="themeLabel">Nocturne</span>
+        </button>
+
+        <button type="button" class="btn btn-accent" id="btnAddSnippet">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
           New Snippet
         </button>
-        <button type="button" class="btn btn-icon" id="btnBackup" title="Import / Export Snippets">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+        <button type="button" class="btn btn-icon" id="btnBackup" title="Import / Export Snippets JSON">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="7 10 12 15 17 10"></polyline>
             <line x1="12" y1="15" x2="12" y2="3"></line>
@@ -78,45 +90,103 @@
       </div>
     </header>
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-      <div>
-        <div class="nav-section-title">Workspace</div>
-        <div class="nav-list" id="quickNav"></div>
-      </div>
+    <!-- WORKSPACE BODY -->
+    <div class="workspace-body" id="workspaceBody">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div>
+          <div class="nav-section-title">Collections</div>
+          <div class="nav-list" id="quickNav"></div>
+        </div>
+        <div>
+          <div class="nav-section-title">Categories</div>
+          <div class="nav-list" id="categoryNav"></div>
+        </div>
+        <div class="sidebar-footer">
+          <div class="shortcut-row"><span>Quick Palette</span><span class="kbd">Ctrl+K</span></div>
+          <div class="shortcut-row"><span>Filter Search</span><span class="kbd">/</span></div>
+          <div class="shortcut-row"><span>Copy Linux / PS</span><span class="kbd">Enter / Shift+Enter</span></div>
+        </div>
+      </aside>
 
-      <div>
-        <div class="nav-section-title">Categories</div>
-        <div class="nav-list" id="categoryNav"></div>
-      </div>
+      <!-- MAIN PANE -->
+      <main class="main-pane">
+        <div class="search-strip" id="searchStrip">
+          <div class="search-wrap" id="searchWrap">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="Describe what you need (e.g. kill port, docker logs, ssl expiry, undo commit)..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <span class="search-kbd">Ctrl+K</span>
+            <button type="button" class="search-clear" id="searchClear" title="Clear search (Esc)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
 
-      <div class="sidebar-footer">
-        <div class="shortcut-row"><span>Focus Search</span><span class="kbd">Ctrl+K / /</span></div>
-        <div class="shortcut-row"><span>Navigate Cards</span><span class="kbd">Up / Down</span></div>
-        <div class="shortcut-row"><span>Copy Linux / PS</span><span class="kbd">Enter / Shift+Enter</span></div>
-      </div>
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <main class="main-pane">
-      <div class="toolbar">
-        <div class="toolbar-left">
-          <h1 class="view-title" id="viewTitle">All Commands</h1>
-          <span class="result-count" id="resultCount">0 commands</span>
+          <div class="risk-filters" id="riskFilters">
+            <button type="button" class="filter-pill active" data-risk="all">All Risk</button>
+            <button type="button" class="filter-pill" data-risk="safe">Safe</button>
+            <button type="button" class="filter-pill" data-risk="caution">Caution</button>
+            <button type="button" class="filter-pill" data-risk="destructive">Destructive</button>
+          </div>
         </div>
 
-        <div class="risk-filters" id="riskFilters">
-          <button type="button" class="filter-pill active" data-risk="all">All Risk</button>
-          <button type="button" class="filter-pill" data-risk="safe">Safe</button>
-          <button type="button" class="filter-pill" data-risk="caution">Caution</button>
-          <button type="button" class="filter-pill" data-risk="destructive">Destructive</button>
+        <div class="content-scroll" id="contentScroll">
+          <div class="view-header">
+            <h1 class="view-title" id="viewTitle">All Commands</h1>
+            <span class="result-count" id="resultCount"></span>
+          </div>
+          <div id="mainContent"></div>
         </div>
-      </div>
+      </main>
+    </div>
+  </div>
 
-      <div class="content-scroll" id="contentScroll">
-        <div class="cards-grid" id="cardsGrid"></div>
+  <!-- DOCKED COMMAND CHAIN COMPOSER -->
+  <section class="chain-drawer" id="chainDrawer" aria-label="Command Chain Composer">
+    <div class="chain-head">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-family:var(--font-display);font-size:16px;color:var(--accent-gold-soft);">Command Chain</span>
+        <span class="badge badge-custom" id="chainCount">0 steps</span>
+        <select id="chainJoinMode" class="form-control" style="height:28px;padding:2px 8px;font-size:12px;">
+          <option value="and">Stop on error (&amp;&amp; / -and)</option>
+          <option value="semi">Run sequentially (;)</option>
+          <option value="script">Full Script Block</option>
+        </select>
       </div>
-    </main>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" class="copy-btn" id="btnCopyChainLinux"><span class="dot dot-linux"></span>Copy Linux Chain</button>
+        <button type="button" class="copy-btn" id="btnCopyChainPS"><span class="dot dot-ps"></span>Copy PowerShell Chain</button>
+        <button type="button" class="icon-btn" id="btnClearChain" title="Clear chain">Clear</button>
+      </div>
+    </div>
+    <div class="chain-items" id="chainItems"></div>
+  </section>
+
+  <!-- FLOATING CTRL+K QUICK PALETTE -->
+  <div class="palette-backdrop" id="paletteModal" role="dialog" aria-modal="true" aria-label="Quick Command Palette">
+    <div class="palette-box">
+      <div class="palette-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="paletteInput" class="palette-input" placeholder="Quick-copy any Linux or PowerShell command..." autocomplete="off" spellcheck="false" />
+        <span class="kbd">Enter = Linux</span>
+        <span class="kbd">Shift+Enter = PS</span>
+      </div>
+      <div class="palette-results" id="paletteResults"></div>
+    </div>
   </div>
 
   <!-- ADD / EDIT SNIPPET MODAL -->
@@ -126,8 +196,7 @@
         <h2 class="modal-title" id="snippetModalTitle">Add Custom Command</h2>
         <button type="button" class="icon-btn" id="closeSnippetModal" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
       </div>
@@ -136,9 +205,8 @@
           <input type="hidden" id="snipId" />
           <div class="form-group">
             <label class="form-label" for="snipTitle">Title</label>
-            <input type="text" id="snipTitle" class="form-control" placeholder="e.g. Tail Docker container logs" required />
+            <input type="text" id="snipTitle" class="form-control" placeholder="e.g. Tail Kubernetes pod logs" required />
           </div>
-
           <div class="form-grid-2">
             <div class="form-group">
               <label class="form-label" for="snipCategory">Category</label>
@@ -153,31 +221,27 @@
               </select>
             </div>
           </div>
-
           <div class="form-group">
             <label class="form-label" for="snipDesc">Short Description</label>
             <input type="text" id="snipDesc" class="form-control" placeholder="What does this command do?" />
           </div>
-
           <div class="form-group">
             <label class="form-label" for="snipLinux">Linux (Bash) Command</label>
-            <textarea id="snipLinux" class="form-control mono" rows="2" placeholder="docker logs -f --tail {{lines}} {{container}}"></textarea>
+            <textarea id="snipLinux" class="form-control mono" rows="2" placeholder="kubectl logs -f {{pod}} -n {{namespace}}"></textarea>
           </div>
-
           <div class="form-group">
             <label class="form-label" for="snipPowerShell">PowerShell Command</label>
-            <textarea id="snipPowerShell" class="form-control mono" rows="2" placeholder="docker logs -f --tail {{lines}} {{container}}"></textarea>
-            <span class="form-hint">Tip: Wrap dynamic values in <code>{{name}}</code> (e.g. <code>{{port}}</code>) to auto-generate live input fields.</span>
+            <textarea id="snipPowerShell" class="form-control mono" rows="2" placeholder="kubectl logs -f {{pod}} -n {{namespace}}"></textarea>
+            <span class="form-hint">Wrap dynamic values in <code>{{name}}</code> to auto-generate inline input fields.</span>
           </div>
-
           <div class="form-group">
             <label class="form-label" for="snipKeywords">Search Keywords (comma-separated)</label>
-            <input type="text" id="snipKeywords" class="form-control" placeholder="docker, logs, tail, container" />
+            <input type="text" id="snipKeywords" class="form-control" placeholder="k8s, pod, logs, tail" />
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn" id="cancelSnippetBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Snippet</button>
+          <button type="submit" class="btn btn-accent">Save Snippet</button>
         </div>
       </form>
     </div>
@@ -187,31 +251,30 @@
   <div class="modal-backdrop" id="backupModal" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
     <div class="modal">
       <div class="modal-header">
-        <h2 class="modal-title" id="backupModalTitle">Backup & Sync Custom Snippets</h2>
+        <h2 class="modal-title" id="backupModalTitle">Backup &amp; Sync Snippets</h2>
         <button type="button" class="icon-btn" id="closeBackupModal" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label class="form-label" for="backupJson">Custom Snippets JSON (also includes pinned IDs)</label>
+          <label class="form-label" for="backupJson">Custom Snippets &amp; Pinned IDs JSON</label>
           <textarea id="backupJson" class="form-control mono" rows="10" spellcheck="false"></textarea>
-          <span class="form-hint">Copy or download this JSON to back up your custom commands, or paste exported JSON and click Import.</span>
+          <span class="form-hint">Download to back up your personal commands, or paste exported JSON and click Import.</span>
         </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn" id="btnDownloadJson">Download .json</button>
-        <button type="button" class="btn btn-primary" id="btnImportJson">Import JSON</button>
+        <button type="button" class="btn btn-accent" id="btnImportJson">Import JSON</button>
       </div>
     </div>
   </div>
 
   <!-- TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3fb950" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-linux)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
       <polyline points="20 6 9 17 4 12"></polyline>
     </svg>
     <span id="toastLabel">Copied</span>
@@ -219,6 +282,7 @@
   </div>
 
   <script src="commands.js"></script>
+  <script src="decoder.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

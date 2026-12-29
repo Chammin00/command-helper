@@ -1,5 +1,5 @@
-// Curated Linux (Bash / RHEL & Debian) + PowerShell (5.1 & 7+) Command Dataset
-// Every entry maps the same task across both shells with live {{param}} placeholders and flag explanations.
+// ShellDeck — Curated Linux (Bash / RHEL & Debian) + PowerShell (5.1 & 7+) Command Dataset
+// 60+ paired commands across 11 categories + 5 multi-step playbooks.
 
 window.CMD_CATEGORIES = [
   { id: 'files', label: 'Files & Search' },
@@ -9,7 +9,10 @@ window.CMD_CATEGORIES = [
   { id: 'disk', label: 'Disk & Archives' },
   { id: 'text', label: 'Text, Logs & JSON' },
   { id: 'permissions', label: 'Users & Permissions' },
-  { id: 'git', label: 'Git & Workflows' }
+  { id: 'git', label: 'Git & Workflows' },
+  { id: 'docker', label: 'Docker & Containers' },
+  { id: 'packages', label: 'Packages & Updates' },
+  { id: 'automation', label: 'Automation & One-Liners' }
 ];
 
 window.DEFAULT_COMMANDS = [
@@ -130,15 +133,17 @@ window.DEFAULT_COMMANDS = [
     category: 'files',
     risk: 'caution',
     description: 'Clone an entire folder tree to a destination path while preserving structure.',
-    keywords: ['cp', 'copy folder', 'duplicate', 'backup directory', 'mirror'],
+    keywords: ['cp', 'copy folder', 'duplicate', 'backup directory', 'mirror', 'rsync', 'robocopy'],
     params: [
       { key: 'src', label: 'Source', defaultValue: './source_dir', placeholder: '/opt/app' },
       { key: 'dest', label: 'Destination', defaultValue: './backup_dir', placeholder: '/opt/app_bak' }
     ],
     linux: {
-      cmd: 'cp -a "{{src}}" "{{dest}}"',
+      cmd: 'rsync -avh --progress "{{src}}/" "{{dest}}/"',
       flags: [
-        { flag: '-a', desc: 'Archive mode: recursive + preserve symlinks, permissions, and timestamps' }
+        { flag: '-a', desc: 'Archive mode: recursive + preserve symlinks, permissions, and timestamps' },
+        { flag: '-v -h', desc: 'Verbose output with human-readable byte sizes' },
+        { flag: '--progress', desc: 'Show live per-file transfer progress' }
       ]
     },
     powershell: {
@@ -192,7 +197,7 @@ window.DEFAULT_COMMANDS = [
       ]
     },
     powershell: {
-      cmd: 'Get-FileHash -Path "{{file}}" -Algorithm SHA256 | Format-List',
+      cmd: 'Get-FileHash -Path "{{file}}" -Algorithm SHA256 | Select-Object Algorithm, Hash, Path',
       flags: [
         { flag: '-Algorithm SHA256', desc: 'Specify SHA-256 hashing algorithm' }
       ]
@@ -222,6 +227,32 @@ window.DEFAULT_COMMANDS = [
       flags: [
         { flag: '-ItemType SymbolicLink', desc: 'Create NTFS symlink (requires Admin or Developer Mode)' },
         { flag: '-Target', desc: 'The real file or folder the symlink points to' }
+      ]
+    }
+  },
+  {
+    id: 'delete-old-files',
+    title: 'Delete files older than N days',
+    category: 'files',
+    risk: 'destructive',
+    description: 'Purge stale log or temp files older than a retention threshold.',
+    keywords: ['cleanup', 'purge', 'retention', 'old logs', 'mtime', 'prune files'],
+    params: [
+      { key: 'path', label: 'Directory', defaultValue: './logs', placeholder: '/var/log/app' },
+      { key: 'days', label: 'Older than (days)', defaultValue: '14', placeholder: '30' }
+    ],
+    linux: {
+      cmd: 'find "{{path}}" -type f -mtime +{{days}} -delete',
+      flags: [
+        { flag: '-mtime +N', desc: 'Modified strictly more than N days ago' },
+        { flag: '-delete', desc: 'Remove matching files (test with -print first to dry-run)' }
+      ]
+    },
+    powershell: {
+      cmd: 'Get-ChildItem -Path "{{path}}" -File -Recurse | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-{{days}}) } | Remove-Item -Force',
+      flags: [
+        { flag: 'AddDays(-N)', desc: 'Cutoff timestamp N days in the past' },
+        { flag: 'Remove-Item -Force', desc: 'Delete matched files (add -WhatIf to preview safely)' }
       ]
     }
   },
@@ -301,6 +332,28 @@ window.DEFAULT_COMMANDS = [
       flags: [
         { flag: 'WorkingSet64', desc: 'Physical RAM currently allocated to the process in bytes' },
         { flag: 'Sort-Object -Descending', desc: 'Show heaviest consumers first' }
+      ]
+    }
+  },
+  {
+    id: 'list-all-listening-ports',
+    title: 'List all listening TCP/UDP ports',
+    category: 'processes',
+    risk: 'safe',
+    description: 'Audit every open listening socket and owning process on the local machine.',
+    keywords: ['open ports', 'sockets', 'netstat', 'ss', 'audit ports', 'listening'],
+    params: [],
+    linux: {
+      cmd: 'sudo ss -tulpn',
+      flags: [
+        { flag: '-tulpn', desc: 'TCP (-t), UDP (-u), Listening (-l), Process (-p), Numeric (-n)' }
+      ]
+    },
+    powershell: {
+      cmd: 'Get-NetTCPConnection -State Listen | Select-Object LocalAddress, LocalPort, OwningProcess, @{Name="Process";Expression={(Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName}} | Sort-Object LocalPort',
+      flags: [
+        { flag: '-State Listen', desc: 'Show only sockets actively accepting connections' },
+        { flag: 'Sort-Object LocalPort', desc: 'Order ascending by port number' }
       ]
     }
   },
@@ -402,6 +455,31 @@ window.DEFAULT_COMMANDS = [
       cmd: 'Restart-Service -Name "{{service}}" -PassThru',
       flags: [
         { flag: '-PassThru', desc: 'Return the updated service object so you can verify Running state' }
+      ]
+    }
+  },
+  {
+    id: 'service-enable-boot',
+    title: 'Enable & start a service on boot',
+    category: 'services',
+    risk: 'caution',
+    description: 'Configure a service to start automatically at system boot and start it now.',
+    keywords: ['autostart', 'boot', 'enable service', 'automatic', 'systemctl enable'],
+    params: [
+      { key: 'service', label: 'Service name', defaultValue: 'docker', placeholder: 'sshd or Spooler' }
+    ],
+    linux: {
+      cmd: 'sudo systemctl enable --now "{{service}}"',
+      flags: [
+        { flag: 'enable', desc: 'Create boot-time systemd symlinks' },
+        { flag: '--now', desc: 'Start the unit immediately in the same command' }
+      ]
+    },
+    powershell: {
+      cmd: 'Set-Service -Name "{{service}}" -StartupType Automatic; Start-Service -Name "{{service}}"',
+      flags: [
+        { flag: '-StartupType Automatic', desc: 'Launch service automatically at Windows boot' },
+        { flag: 'Start-Service', desc: 'Start the service immediately' }
       ]
     }
   },
@@ -534,6 +612,33 @@ window.DEFAULT_COMMANDS = [
     }
   },
   {
+    id: 'http-post-json',
+    title: 'Send HTTP POST with JSON body',
+    category: 'network',
+    risk: 'caution',
+    description: 'Post a JSON payload to a REST API endpoint and print the response.',
+    keywords: ['curl post', 'json api', 'webhook', 'invoke-restmethod', 'rest post'],
+    params: [
+      { key: 'url', label: 'Endpoint URL', defaultValue: 'https://httpbin.org/post', placeholder: 'http://localhost:3000/api/items' },
+      { key: 'json', label: 'JSON Body', defaultValue: '{"status":"ok"}', placeholder: '{"name":"test"}' }
+    ],
+    linux: {
+      cmd: "curl -sS -X POST -H 'Content-Type: application/json' -d '{{json}}' \"{{url}}\"",
+      flags: [
+        { flag: '-X POST', desc: 'HTTP POST method' },
+        { flag: '-H', desc: 'Set Content-Type header to application/json' },
+        { flag: '-d', desc: 'Request body payload' }
+      ]
+    },
+    powershell: {
+      cmd: "Invoke-RestMethod -Method Post -Uri \"{{url}}\" -ContentType 'application/json' -Body '{{json}}'",
+      flags: [
+        { flag: 'Invoke-RestMethod', desc: 'Automatically parses JSON response into PowerShell objects' },
+        { flag: '-ContentType', desc: 'Sets application/json MIME header' }
+      ]
+    }
+  },
+  {
     id: 'dns-lookup',
     title: 'DNS lookup (A / CNAME / TXT records)',
     category: 'network',
@@ -657,6 +762,30 @@ window.DEFAULT_COMMANDS = [
       flags: [
         { flag: '-Direction Inbound', desc: 'Apply rule to incoming connections' },
         { flag: '-Action Allow', desc: 'Permit matching traffic (requires elevated PowerShell)' }
+      ]
+    }
+  },
+  {
+    id: 'check-tls-cert',
+    title: 'Inspect remote SSL/TLS certificate expiration',
+    category: 'network',
+    risk: 'safe',
+    description: 'Check issuer and expiration date of an HTTPS endpoint certificate.',
+    keywords: ['ssl', 'tls', 'certificate', 'expiry', 'https', 'openssl'],
+    params: [
+      { key: 'host', label: 'Domain', defaultValue: 'github.com', placeholder: 'example.com' }
+    ],
+    linux: {
+      cmd: 'echo | openssl s_client -servername "{{host}}" -connect "{{host}}:443" 2>/dev/null | openssl x509 -noout -dates -subject',
+      flags: [
+        { flag: '-servername', desc: 'Send SNI header for multi-tenant HTTPS servers' },
+        { flag: 'x509 -dates', desc: 'Print NotBefore and NotAfter expiration dates' }
+      ]
+    },
+    powershell: {
+      cmd: '$req = [Net.HttpWebRequest]::Create("https://{{host}}"); try { $req.GetResponse().Dispose() } catch {}; [PSCustomObject]@{ Subject = $req.ServicePoint.Certificate.Subject; Expires = $req.ServicePoint.Certificate.GetExpirationDateString() }',
+      flags: [
+        { flag: 'ServicePoint.Certificate', desc: 'Extracts the X.509 certificate negotiated during TLS handshake' }
       ]
     }
   },
@@ -820,7 +949,7 @@ window.DEFAULT_COMMANDS = [
   },
   {
     id: 'pretty-print-json',
-    title: 'Pretty-print & query a JSON file',
+    title: 'Pretty-print & validate a JSON file',
     category: 'text',
     risk: 'safe',
     description: 'Parse and format a JSON file cleanly in the terminal.',
@@ -844,7 +973,7 @@ window.DEFAULT_COMMANDS = [
   },
   {
     id: 'count-lines-words',
-    title: 'Count lines in a file',
+    title: 'Count lines, words & characters in a file',
     category: 'text',
     risk: 'safe',
     description: 'Quickly count total lines, words, and characters in a text file.',
@@ -886,6 +1015,30 @@ window.DEFAULT_COMMANDS = [
       cmd: 'Compare-Object -ReferenceObject (Get-Content "{{fileA}}") -DifferenceObject (Get-Content "{{fileB}}")',
       flags: [
         { flag: '<= / =>', desc: 'Indicates whether line exists only in Reference (<=) or Difference (=>)' }
+      ]
+    }
+  },
+  {
+    id: 'base64-encode-decode',
+    title: 'Base64 encode a string',
+    category: 'text',
+    risk: 'safe',
+    description: 'Encode credentials, tokens, or config strings to Base64 without trailing newlines.',
+    keywords: ['base64', 'encode', 'secret', 'kubernetes secret', 'token'],
+    params: [
+      { key: 'text', label: 'Text to encode', defaultValue: 'hello-world', placeholder: 'user:pass' }
+    ],
+    linux: {
+      cmd: 'printf "%s" "{{text}}" | base64 -w 0; echo',
+      flags: [
+        { flag: 'printf "%s"', desc: 'Avoids appending an unwanted newline before encoding' },
+        { flag: '-w 0', desc: 'Disable line wrapping for single-line output' }
+      ]
+    },
+    powershell: {
+      cmd: '[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("{{text}}"))',
+      flags: [
+        { flag: 'UTF8.GetBytes', desc: 'Encodes string as standard UTF-8 bytes before Base64' }
       ]
     }
   },
@@ -938,7 +1091,7 @@ window.DEFAULT_COMMANDS = [
     }
   },
   {
-    id: 'change-owner-recursive',
+    id: 'inspect-permissions',
     title: 'Inspect file permissions / ownership',
     category: 'permissions',
     risk: 'safe',
@@ -966,7 +1119,7 @@ window.DEFAULT_COMMANDS = [
     title: 'Allow local PowerShell scripts / fix SELinux context',
     category: 'permissions',
     risk: 'caution',
-    description: 'Fix common script/asset permission blocks: restore SELinux labels on Linux or set CurrentUser RemoteSigned on PowerShell.',
+    description: 'Restore SELinux labels on Linux or set CurrentUser RemoteSigned execution policy on PowerShell.',
     keywords: ['executionpolicy', 'remotesigned', 'restorecon', 'selinux', 'scripts disabled'],
     params: [
       { key: 'path', label: 'Linux target path', defaultValue: '/var/www/html', placeholder: '/etc/systemd/system' }
@@ -1105,6 +1258,248 @@ window.DEFAULT_COMMANDS = [
         { flag: 'clean -fd', desc: 'Removes all untracked files and directories' }
       ]
     }
+  },
+
+  // ================= DOCKER & CONTAINERS =================
+  {
+    id: 'docker-ps-clean',
+    title: 'List running containers (compact table)',
+    category: 'docker',
+    risk: 'safe',
+    description: 'Show container names, status, images, and mapped ports without wide horizontal wrapping.',
+    keywords: ['docker ps', 'containers', 'running containers', 'podman'],
+    params: [],
+    linux: {
+      cmd: 'docker ps --format "table {{.Names}}\\t{{.Status}}\\t{{.Ports}}"',
+      flags: [
+        { flag: '--format', desc: 'Go template for clean aligned columns' }
+      ]
+    },
+    powershell: {
+      cmd: 'docker ps --format "table {{.Names}}`t{{.Status}}`t{{.Ports}}"',
+      flags: [
+        { flag: '`t', desc: 'PowerShell backtick tab escape inside double quotes' }
+      ]
+    }
+  },
+  {
+    id: 'docker-exec-shell',
+    title: 'Open interactive shell inside a container',
+    category: 'docker',
+    risk: 'safe',
+    description: 'Attach a live bash (or sh fallback) terminal session inside a running container.',
+    keywords: ['docker exec', 'bash in container', 'debug container', 'enter container'],
+    params: [
+      { key: 'container', label: 'Container', defaultValue: 'app-web', placeholder: 'postgres' }
+    ],
+    linux: {
+      cmd: 'docker exec -it "{{container}}" sh -c "command -v bash >/dev/null && exec bash || exec sh"',
+      flags: [
+        { flag: '-i -t', desc: 'Interactive stdin + pseudo-TTY terminal allocation' },
+        { flag: 'bash || sh', desc: 'Automatically falls back to sh on Alpine containers' }
+      ]
+    },
+    powershell: {
+      cmd: 'docker exec -it "{{container}}" sh -c "command -v bash >/dev/null && exec bash || exec sh"',
+      flags: [
+        { flag: '-it', desc: 'Interactive terminal attached to the container' }
+      ]
+    }
+  },
+  {
+    id: 'docker-logs-tail',
+    title: 'Stream container logs with timestamps',
+    category: 'docker',
+    risk: 'safe',
+    description: 'Tail the last N lines of a Docker container and follow new output live.',
+    keywords: ['docker logs', 'container output', 'debug', 'tail container'],
+    params: [
+      { key: 'container', label: 'Container', defaultValue: 'app-web', placeholder: 'api' },
+      { key: 'lines', label: 'Last lines', defaultValue: '100', placeholder: '50' }
+    ],
+    linux: {
+      cmd: 'docker logs -f -t --tail {{lines}} "{{container}}"',
+      flags: [
+        { flag: '-f', desc: 'Follow live log stream' },
+        { flag: '-t', desc: 'Show RFC3339 timestamps per line' },
+        { flag: '--tail', desc: 'Start with last N lines only' }
+      ]
+    },
+    powershell: {
+      cmd: 'docker logs -f -t --tail {{lines}} "{{container}}"',
+      flags: [
+        { flag: '-f -t --tail', desc: 'Follow live output with timestamps' }
+      ]
+    }
+  },
+  {
+    id: 'docker-prune-all',
+    title: 'Reclaim disk space from unused Docker resources',
+    category: 'docker',
+    risk: 'destructive',
+    description: 'Delete all stopped containers, unused networks, dangling images, and build cache.',
+    keywords: ['docker clean', 'prune', 'disk full docker', 'reclaim space'],
+    params: [],
+    linux: {
+      cmd: 'docker system prune -af --volumes',
+      flags: [
+        { flag: '-a', desc: 'Remove all unused images, not just dangling ones' },
+        { flag: '-f', desc: 'Skip interactive confirmation prompt' },
+        { flag: '--volumes', desc: 'Also remove anonymous unused volumes (destructive)' }
+      ]
+    },
+    powershell: {
+      cmd: 'docker system prune -af --volumes',
+      flags: [
+        { flag: '-af --volumes', desc: 'Removes all unused images, containers, networks, and volumes' }
+      ]
+    }
+  },
+
+  // ================= PACKAGES & UPDATES =================
+  {
+    id: 'pkg-upgrade-all',
+    title: 'Upgrade all installed system packages',
+    category: 'packages',
+    risk: 'caution',
+    description: 'Update all OS/app packages cleanly (DNF on RHEL/Fedora or Winget on Windows).',
+    keywords: ['update', 'upgrade', 'winget', 'dnf', 'apt', 'patch system'],
+    params: [],
+    linux: {
+      cmd: 'sudo dnf upgrade --refresh -y',
+      flags: [
+        { flag: '--refresh', desc: 'Force repository metadata refresh before upgrading' },
+        { flag: '-y', desc: 'Auto-confirm package transactions (use apt update && apt upgrade -y on Debian/Ubuntu)' }
+      ]
+    },
+    powershell: {
+      cmd: 'winget upgrade --all --accept-source-agreements --accept-package-agreements',
+      flags: [
+        { flag: '--all', desc: 'Upgrade every package with an available update' },
+        { flag: '--accept-*-agreements', desc: 'Non-interactive agreement acceptance' }
+      ]
+    }
+  },
+  {
+    id: 'pkg-search-install',
+    title: 'Search for an installable package',
+    category: 'packages',
+    risk: 'safe',
+    description: 'Search configured package repositories for a tool or library by keyword.',
+    keywords: ['install', 'find package', 'winget search', 'dnf search', 'apt search'],
+    params: [
+      { key: 'pkg', label: 'Package', defaultValue: 'ripgrep', placeholder: 'jq' }
+    ],
+    linux: {
+      cmd: 'dnf search "{{pkg}}"',
+      flags: [
+        { flag: 'dnf search', desc: 'Matches package names and summaries (use apt-cache search on Ubuntu)' }
+      ]
+    },
+    powershell: {
+      cmd: 'winget search "{{pkg}}"',
+      flags: [
+        { flag: 'winget search', desc: 'Queries Windows Package Manager catalog and displays exact Package IDs' }
+      ]
+    }
+  },
+
+  // ================= AUTOMATION & ONE-LINERS =================
+  {
+    id: 'quick-http-server',
+    title: 'Serve current folder over local HTTP',
+    category: 'automation',
+    risk: 'safe',
+    description: 'Spin up an instant zero-config local web server for static files on any port.',
+    keywords: ['http server', 'serve folder', 'localhost', 'python server', 'static server'],
+    params: [
+      { key: 'port', label: 'Port', defaultValue: '8000', placeholder: '8080' }
+    ],
+    linux: {
+      cmd: 'python3 -m http.server {{port}} --bind 127.0.0.1',
+      flags: [
+        { flag: '--bind 127.0.0.1', desc: 'Restrict to localhost only (prevents exposing LAN)' }
+      ]
+    },
+    powershell: {
+      cmd: 'python -m http.server {{port}} --bind 127.0.0.1',
+      flags: [
+        { flag: '--bind 127.0.0.1', desc: 'Bind strictly to loopback interface' }
+      ]
+    }
+  },
+  {
+    id: 'watch-repeat-command',
+    title: 'Run a command repeatedly every N seconds',
+    category: 'automation',
+    risk: 'safe',
+    description: 'Poll a command on a fixed interval to monitor live changes without manual re-runs.',
+    keywords: ['watch', 'loop', 'poll', 'repeat', 'monitor every'],
+    params: [
+      { key: 'sec', label: 'Interval (sec)', defaultValue: '2', placeholder: '5' },
+      { key: 'cmd', label: 'Command', defaultValue: 'df -h', placeholder: 'git status -s' }
+    ],
+    linux: {
+      cmd: 'watch -n {{sec}} -d "{{cmd}}"',
+      flags: [
+        { flag: '-n', desc: 'Refresh interval in seconds' },
+        { flag: '-d', desc: 'Highlight differences between consecutive updates' }
+      ]
+    },
+    powershell: {
+      cmd: 'while ($true) { Clear-Host; Get-Date; {{cmd}}; Start-Sleep -Seconds {{sec}} }',
+      flags: [
+        { flag: 'Clear-Host', desc: 'Clears screen each cycle like Linux watch' },
+        { flag: 'Start-Sleep', desc: 'Pauses N seconds between iterations (Ctrl+C to stop)' }
+      ]
+    }
+  },
+  {
+    id: 'measure-command-time',
+    title: 'Benchmark execution time of a command',
+    category: 'automation',
+    risk: 'safe',
+    description: 'Measure how long a script, build, or query takes to execute.',
+    keywords: ['time', 'benchmark', 'speed', 'performance', 'duration', 'measure-command'],
+    params: [
+      { key: 'cmd', label: 'Command', defaultValue: 'sleep 1', placeholder: 'npm run build' }
+    ],
+    linux: {
+      cmd: 'time {{cmd}}',
+      flags: [
+        { flag: 'real / user / sys', desc: 'Reports wall-clock, user CPU, and kernel CPU time' }
+      ]
+    },
+    powershell: {
+      cmd: '(Measure-Command { {{cmd}} }).TotalSeconds',
+      flags: [
+        { flag: 'Measure-Command', desc: 'Executes scriptblock and returns a TimeSpan object' },
+        { flag: 'TotalSeconds', desc: 'Prints exact elapsed wall-clock seconds' }
+      ]
+    }
+  },
+  {
+    id: 'generate-random-secret',
+    title: 'Generate a cryptographically secure secret key',
+    category: 'automation',
+    risk: 'safe',
+    description: 'Create a high-entropy 32-byte hex or Base64 secret suitable for API keys or JWTs.',
+    keywords: ['password', 'secret', 'token', 'random', 'jwt', 'openssl rand'],
+    params: [
+      { key: 'bytes', label: 'Bytes', defaultValue: '32', placeholder: '32' }
+    ],
+    linux: {
+      cmd: 'openssl rand -hex {{bytes}}',
+      flags: [
+        { flag: 'rand -hex', desc: 'Cryptographically secure CSPRNG hex output (2x bytes in chars)' }
+      ]
+    },
+    powershell: {
+      cmd: '$b = New-Object byte[] {{bytes}}; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); ([BitConverter]::ToString($b) -replace "-","").ToLower()',
+      flags: [
+        { flag: 'RandomNumberGenerator', desc: '.NET CSPRNG cryptographically secure random bytes' }
+      ]
+    }
   }
 ];
 
@@ -1206,6 +1601,31 @@ window.DEFAULT_PLAYBOOKS = [
         title: '3. Test SSH authentication to GitHub',
         linux: 'ssh -T git@github.com',
         powershell: 'ssh -T git@github.com'
+      }
+    ]
+  },
+  {
+    id: 'pb-docker-debug',
+    title: 'Debug a Crashing Docker Container',
+    description: 'Check exit status, inspect recent logs, verify environment/ports, and shell in.',
+    params: [
+      { key: 'container', label: 'Container', defaultValue: 'app-web' }
+    ],
+    steps: [
+      {
+        title: '1. Inspect container state & exit code',
+        linux: 'docker inspect "{{container}}" --format "Status={{.State.Status}} ExitCode={{.State.ExitCode}} OOM={{.State.OOMKilled}}"',
+        powershell: 'docker inspect "{{container}}" --format "Status={{.State.Status}} ExitCode={{.State.ExitCode}} OOM={{.State.OOMKilled}}"'
+      },
+      {
+        title: '2. View last 80 log lines with timestamps',
+        linux: 'docker logs -t --tail 80 "{{container}}"',
+        powershell: 'docker logs -t --tail 80 "{{container}}"'
+      },
+      {
+        title: '3. Open an interactive shell inside the container',
+        linux: 'docker exec -it "{{container}}" sh -c "command -v bash >/dev/null && exec bash || exec sh"',
+        powershell: 'docker exec -it "{{container}}" sh -c "command -v bash >/dev/null && exec bash || exec sh"'
       }
     ]
   }
